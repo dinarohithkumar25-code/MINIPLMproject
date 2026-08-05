@@ -1,33 +1,32 @@
 @echo off
 TITLE Push MiniPLM Full Project to GitHub
-set PATH=C:\Program Files\nodejs;%PATH%
+set PATH=C:\Program Files\Git\cmd;C:\Program Files\nodejs;C:\Users\dinar\Git\cmd;C:\Users\dinar\git\bin;%PATH%
 cd /d "%~dp0"
 echo ======================================================
 echo   Pushing Entire MiniPLM Project to GitHub Repository
-echo   Repo: https://github.com/dinarohithkumar25-code/MINIPLM.git
+echo   Repo: https://github.com/SURENDHAR7106/miniplm.git
 echo ======================================================
 
-where git >nul 2>nul
-if %ERRORLEVEL% EQU 0 (
-    echo [1/4] Initializing Git...
-    git init
-    echo [2/4] Staging all full-stack project files...
-    git add .
-    echo [3/4] Creating initial commit...
-    git commit -m "Complete MiniPLM Full-Stack Web Application"
-    echo [4/4] Setting main branch & pushing to GitHub...
-    git branch -M main
-    git remote remove origin 2>nul
-    git remote add origin https://github.com/dinarohithkumar25-code/MINIPLM.git
-    git push -u origin main
-) else (
-    echo Using Node.js Git engine to process repository files...
-    node push-to-github.js
-)
+echo [1/5] Initializing Git...
+git init
+
+echo [2/5] Staging all files in repository...
+git add .
+
+echo [3/5] Creating initial commit...
+git commit -m "Initial commit: Complete MiniPLM Full-Stack Web Application"
+
+echo [4/5] Setting main branch & adding remote...
+git branch -M main
+git remote remove origin 2>nul
+git remote add origin https://github.com/SURENDHAR7106/miniplm.git
+
+echo [5/5] Pushing to GitHub main branch...
+git push -u origin main
 
 echo.
 echo ======================================================
-echo   Check your repository at:
-echo   https://github.com/dinarohithkumar25-code/MINIPLM
+echo   Done! Check your repository at:
+echo   https://github.com/SURENDHAR7106/miniplm
 echo ======================================================
 pause
