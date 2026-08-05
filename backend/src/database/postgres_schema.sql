@@ -1,0 +1,114 @@
+-- PostgreSQL Database Migration Script for MiniPLM
+
+CREATE TABLE IF NOT EXISTS roles (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(50) UNIQUE NOT NULL,
+  description TEXT
+);
+
+CREATE TABLE IF NOT EXISTS users (
+  id SERIAL PRIMARY KEY,
+  username VARCHAR(100) UNIQUE NOT NULL,
+  email VARCHAR(150) UNIQUE NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  first_name VARCHAR(100) NOT NULL,
+  last_name VARCHAR(100) NOT NULL,
+  role_id INT NOT NULL REFERENCES roles(id) ON DELETE RESTRICT,
+  department VARCHAR(100),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS products (
+  id VARCHAR(50) PRIMARY KEY,
+  name VARCHAR(200) NOT NULL,
+  description TEXT,
+  category VARCHAR(100) NOT NULL,
+  owner_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  status VARCHAR(50) CHECK (status IN ('Draft', 'In Review', 'Approved', 'Obsolete')) DEFAULT 'Draft',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS documents (
+  id VARCHAR(50) PRIMARY KEY,
+  product_id VARCHAR(50) NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  name VARCHAR(200) NOT NULL,
+  description TEXT,
+  file_type VARCHAR(20) NOT NULL,
+  file_path TEXT NOT NULL,
+  uploaded_by INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  current_version VARCHAR(20) DEFAULT '1.0',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS document_versions (
+  id SERIAL PRIMARY KEY,
+  document_id VARCHAR(50) NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+  version_number VARCHAR(20) NOT NULL,
+  file_path TEXT NOT NULL,
+  uploaded_by INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  change_description TEXT,
+  file_size BIGINT DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS bill_of_materials (
+  id SERIAL PRIMARY KEY,
+  bom_number VARCHAR(100) NOT NULL,
+  product_id VARCHAR(50) NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  part_number VARCHAR(100) NOT NULL,
+  part_name VARCHAR(200) NOT NULL,
+  material VARCHAR(100) NOT NULL,
+  quantity NUMERIC(10,4) NOT NULL DEFAULT 1,
+  unit VARCHAR(50) NOT NULL DEFAULT 'pcs',
+  supplier VARCHAR(200),
+  cost NUMERIC(12,2) NOT NULL DEFAULT 0.00,
+  created_by INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS engineering_change_requests (
+  id VARCHAR(50) PRIMARY KEY,
+  title VARCHAR(200) NOT NULL,
+  product_id VARCHAR(50) NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  requested_by INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  assigned_to INT REFERENCES users(id) ON DELETE SET NULL,
+  reason TEXT NOT NULL,
+  priority VARCHAR(20) CHECK (priority IN ('Low', 'Medium', 'High', 'Critical')) DEFAULT 'Medium',
+  status VARCHAR(20) CHECK (status IN ('Pending', 'Under Review', 'Approved', 'Rejected', 'Closed')) DEFAULT 'Pending',
+  comments TEXT,
+  reviewed_by INT REFERENCES users(id) ON DELETE SET NULL,
+  reviewed_at TIMESTAMP,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS ecr_attachments (
+  id SERIAL PRIMARY KEY,
+  ecr_id VARCHAR(50) NOT NULL REFERENCES engineering_change_requests(id) ON DELETE CASCADE,
+  document_id VARCHAR(50) NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS activity_logs (
+  id SERIAL PRIMARY KEY,
+  user_id INT REFERENCES users(id) ON DELETE SET NULL,
+  action VARCHAR(100) NOT NULL,
+  module VARCHAR(50) NOT NULL,
+  details TEXT,
+  ip_address VARCHAR(45),
+  timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS notifications (
+  id SERIAL PRIMARY KEY,
+  user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title VARCHAR(200) NOT NULL,
+  message TEXT NOT NULL,
+  type VARCHAR(50) DEFAULT 'info',
+  is_read INT DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
