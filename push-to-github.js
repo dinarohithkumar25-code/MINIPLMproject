@@ -53,7 +53,7 @@ async function pushToGithub() {
   console.log(`🎉 Created commit: ${sha}`);
 
   // Set branch to main
-  await git.branch({ fs, dir: projectDir, ref: 'main', checkout: true });
+  await git.branch({ fs, dir: projectDir, ref: 'main', checkout: true, force: true });
 
   console.log(`🔗 Setting remote origin to ${remoteUrl}...`);
   await git.addRemote({ fs, dir: projectDir, remote: 'origin', url: remoteUrl, force: true });
